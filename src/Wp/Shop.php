@@ -91,7 +91,9 @@ final class Shop
         $product = wc_get_product((int) get_queried_object_id());
         if ($product instanceof WC_Product && !Buyer::allows($product)) {
             global $wp_query;
-            $wp_query->set_404();
+            if ($wp_query instanceof \WP_Query) {
+                $wp_query->set_404();
+            }
             status_header(404);
             nocache_headers();
         }

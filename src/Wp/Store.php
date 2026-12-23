@@ -119,7 +119,7 @@ final class Store
         }
         $post = ['post_type' => $type, 'post_status' => 'publish', 'post_title' => $record->name];
         $saved = $id === null ? wp_insert_post($post, true) : wp_update_post(['ID' => $id] + $post, true);
-        if (!is_int($saved) || $saved === 0) {
+        if (!is_int($saved)) {
             throw new InvalidArgumentException('The record could not be saved.');
         }
         update_post_meta($saved, self::DATA, wp_slash($record->toJson()));

@@ -35,7 +35,7 @@ final class Buyer
             }
             $groupId = $company !== null && $company->groupId > 0 ? $company->groupId : Store::userInt($userId, Store::USER_GROUP);
             $group = Store::group($groupId);
-            $terms = ($company?->terms ?? new Terms())->over($group?->terms ?? new Terms());
+            $terms = ($company === null ? new Terms() : $company->terms)->over($group === null ? new Terms() : $group->terms);
             self::$cache[$userId] = [$company === null ? 0 : $companyId, $company, $terms];
         }
 

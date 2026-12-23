@@ -186,9 +186,7 @@ final class Admin
     {
         $html = '<select id="' . esc_attr($id) . '" name="' . esc_attr($name) . '"><option value="0">' . esc_html__('None', self::DOMAIN) . '</option>';
         foreach (get_posts(['post_type' => $type, 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC']) as $post) {
-            if ($post instanceof WP_Post) {
-                $html .= '<option value="' . esc_attr((string) $post->ID) . '"' . selected($current, $post->ID, false) . '>' . esc_html($post->post_title) . '</option>';
-            }
+            $html .= '<option value="' . esc_attr((string) $post->ID) . '"' . selected($current, $post->ID, false) . '>' . esc_html($post->post_title) . '</option>';
         }
 
         return $html . '</select>';

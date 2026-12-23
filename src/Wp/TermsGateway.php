@@ -33,7 +33,9 @@ final class TermsGateway extends WC_Payment_Gateway
         $title = $this->get_option('title', __('Pay on account', self::DOMAIN));
         $this->title = $title !== '' ? $title : __('Pay on account', self::DOMAIN);
         $this->enabled = $this->get_option('enabled', 'yes');
-        add_action('woocommerce_update_options_payment_gateways_' . $this->id, [$this, 'process_admin_options']);
+        add_action('woocommerce_update_options_payment_gateways_' . $this->id, function (): void {
+            $this->process_admin_options();
+        });
     }
 
     public static function register(): void
