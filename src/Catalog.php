@@ -39,11 +39,13 @@ final readonly class Catalog
         $this->categoryIds = Records::ids($categoryIds);
     }
 
-    /** @param list<int> $categoryIds the product's (its parent's, for a variation) */
-    public function allows(int $productId, int $parentId, array $categoryIds): bool
+    /**
+     * @param list<int> $categoryIds the product's (its parent's, for a variation)
+     * @param list<int> $same other IDs of the same goods (translations)
+     */
+    public function allows(int $productId, int $parentId, array $categoryIds, array $same = []): bool
     {
-        return in_array($productId, $this->productIds, true)
-            || ($parentId > 0 && in_array($parentId, $this->productIds, true))
+        return array_intersect([$productId, $parentId, ...$same], $this->productIds) !== []
             || array_intersect($categoryIds, $this->categoryIds) !== [];
     }
 

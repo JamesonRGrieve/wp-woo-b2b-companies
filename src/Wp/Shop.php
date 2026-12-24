@@ -50,7 +50,7 @@ final class Shop
         }
         $base = $product->get_regular_price('edit');
 
-        return (string) $list->price($product->get_id(), $product->get_parent_id(), is_numeric($base) ? (float) $base : (float) $price);
+        return (string) $list->price($product->get_id(), $product->get_parent_id(), is_numeric($base) ? (float) $base : (float) $price, Same::products($product->get_id(), $product->get_parent_id()));
     }
 
     /** A buyer with a price list pays the list price, not the public sale price. */

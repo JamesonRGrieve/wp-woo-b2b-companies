@@ -25,6 +25,7 @@ final class B2bTest extends TestCase
 
         self::assertSame(9.0, $list->price(41, 0, 12.0));
         self::assertSame(9.0, $list->price(77, 41, 12.0), 'a variation of a listed product');
+        self::assertSame(9.0, $list->price(78, 42, 12.0, [77, 41]), 'a translation of a listed product');
         self::assertSame(8.5, $list->price(60, 0, 10.0));
         $copy = PriceList::fromJson($list->toJson());
         self::assertNotNull($copy);
@@ -37,6 +38,7 @@ final class B2bTest extends TestCase
 
         self::assertTrue($catalog->allows(41, 0, []));
         self::assertTrue($catalog->allows(77, 41, []), 'a variation of a listed product');
+        self::assertTrue($catalog->allows(42, 0, [], [41]), 'a translation of a listed product');
         self::assertTrue($catalog->allows(60, 0, [3, 7]));
         self::assertFalse($catalog->allows(60, 0, [3]));
     }

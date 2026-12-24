@@ -43,9 +43,16 @@ final readonly class PriceList
         }
     }
 
-    public function price(int $productId, int $parentId, float $base): float
+    /** @param list<int> $same other IDs of the same goods (translations), a variation's before its product's */
+    public function price(int $productId, int $parentId, float $base, array $same = []): float
     {
-        return $this->prices[$productId] ?? $this->prices[$parentId] ?? round($base * (100.0 - $this->discount) / 100.0, 6);
+        foreach ([$productId, ...$same, $parentId] as $id) {
+            if (isset($this->prices[$id])) {
+                return $this->prices[$id];
+            }
+        }
+
+        return round($base * (100.0 - $this->discount) / 100.0, 6);
     }
 
     public function toJson(): string

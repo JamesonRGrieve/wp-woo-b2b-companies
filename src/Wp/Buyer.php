@@ -71,7 +71,7 @@ final class Buyer
         $parent = $product->get_parent_id();
         $categories = array_values(array_map(static fn(mixed $id): int => is_numeric($id) ? (int) $id : 0, wc_get_product_cat_ids($parent > 0 ? $parent : $product->get_id())));
 
-        return $catalog->allows($product->get_id(), $parent, $categories);
+        return $catalog->allows($product->get_id(), $parent, Same::categories($categories), Same::products($product->get_id(), $parent));
     }
 
     public static function forget(): void
