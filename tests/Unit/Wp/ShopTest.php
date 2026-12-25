@@ -34,7 +34,7 @@ final class ShopTest extends ShopTestCase
         $list = Store::save(new PriceList('Trade', 10.0, [$this->desk => 150.0]));
         $catalog = Store::save(new Catalog('Office', [$this->desk]));
         $address = ['address_1' => '1 North Road', 'city' => 'Saskatoon', 'state' => 'SK', 'postcode' => 'S7K 1A1', 'country' => 'CA'];
-        Store::save(new Company('Acme', [$buyer], [new Location('north', 'North office', $address), new Location('south', 'South office', ['city' => 'Regina'] + $address)], null, new Terms(30, true, $list, $catalog), 'TAX-7'));
+        Store::save(new Company('Acme', [$buyer], [new Location('north', 'North office', $address), new Location('south', 'South office', ['city' => 'Regina'] + $address)], 0, new Terms(30, true, $list, $catalog), 'TAX-7'));
     }
 
     public function testACompanySeesItsPricesAndItsCatalog(): void
