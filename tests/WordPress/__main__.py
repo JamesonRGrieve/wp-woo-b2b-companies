@@ -9,9 +9,11 @@ import json
 import re
 import secrets
 import sys
+from urllib.parse import unquote
 
 from shop import ADDRESS, Json, Shop, Visitor, at
 
+OFFERED = ("wcb2b-terms", "Pay on account", "Net 30", "North office", "South office")
 SETUP = r"""
 use WooB2bCompanies\Catalog;
 use WooB2bCompanies\Company;
@@ -96,15 +98,17 @@ def checkout(shop: Shop, buyer: Visitor) -> None:
     stranger.add(shop.id["desk"])
     status, answer = pay(stranger, "wcb2b_terms")
     shop.check("a stranger can't pay on account", passed=status >= 400, found=answer)
-    page = stranger.ask(f"/?page_id={shop.id['checkout']}")[1]
-    shop.check("nor sees it or the locations", passed="wcb2b" not in page and "North office" not in page)
+    # The page hands its blocks their data percent-encoded.
+    page = unquote(stranger.ask(f"/?page_id={shop.id['checkout']}")[1])
+    seen = [text for text in OFFERED if text in page]
+    shop.check("nor sees it or the locations", passed=seen == [], found=seen)
     buyer.add(shop.id["desk"], 2)
     total = at(buyer.store("cart")[1], "totals")
     exempt = (at(total, "total_price"), at(total, "total_tax")) == ("30000", "0")
     shop.check("the company pays its price and no tax", passed=exempt, found=total)
-    page = buyer.ask(f"/?page_id={shop.id['checkout']}")[1]
-    offered = [text in page for text in ("wcb2b-terms", "Pay on account", "Net 30", "North office", "South office")]
-    shop.check("its checkout offers its account and its locations", passed=all(offered), found=offered)
+    page = unquote(buyer.ask(f"/?page_id={shop.id['checkout']}")[1])
+    offered = [text for text in OFFERED if text in page]
+    shop.check("its checkout offers its account and its locations", passed=offered == list(OFFERED), found=offered)
     status, answer = pay(buyer, "wcb2b_terms")
     shop.check("a location has to be chosen", passed=status == 400, found=answer)
     status, answer = pay(buyer, "wcb2b_terms", "west")
