@@ -10,7 +10,7 @@ a concern natively, a companion plugin like this one holds it, one plugin per co
 ## What it does
 
 - **Companies.** WooCommerce → Companies: a company's buyers (customers who buy for it), its locations (named
-  addresses), its customer group, tax ID and terms. At checkout a buyer picks which location to ship to. The order
+  addresses), its customer group, tax ID and terms. At checkout, block or classic, a buyer picks which location to ship to. The order
   records the company (`_wcb2b_company`), the location (`_wcb2b_location`) and the tax ID, and takes the location's
   address.
 - **Customer groups.** Wholesale, trade and so on. A customer is put in a group on their profile; a company's group
@@ -43,7 +43,7 @@ in step as buyers are added and removed.
 ## Status
 
 Built: companies, groups, price lists, catalogs, terms checkout, tax exemption and the admin, with unit tests.
-Still to do: an end-to-end run on WordPress and WooCommerce.
+`tools/site-test.sh` checks them on a real WordPress and WooCommerce.
 
 ## Development
 

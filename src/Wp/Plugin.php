@@ -44,6 +44,7 @@ final class Plugin
         add_action('init', Store::register(...), 5);
         Shop::register();
         TermsGateway::register();
+        BlockCheckout::register();
         if (is_admin()) {
             Admin::register();
         }

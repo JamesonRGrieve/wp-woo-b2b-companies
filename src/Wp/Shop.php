@@ -8,6 +8,7 @@ namespace WooB2bCompanies\Wp;
 
 use WC_Order;
 use WC_Product;
+use WooB2bCompanies\Company;
 
 /**
  * Enforcement on the shop, for the signed-in buyer: their price list prices every product (cached prices vary
@@ -21,6 +22,8 @@ final class Shop
     public const ORDER_COMPANY = '_wcb2b_company';
     public const ORDER_LOCATION = '_wcb2b_location';
     private const FIELD = 'wcb2b_location';
+    /** Session: this plugin made the visitor tax-exempt. */
+    private const EXEMPTED = 'wcb2b_exempted';
     private const DOMAIN = 'wp-woo-b2b-companies';
 
     public static function register(): void
@@ -102,9 +105,15 @@ final class Shop
     public static function taxExempt(): void
     {
         $customer = WC()->customer;
+        $session = WC()->session;
         $exempt = Buyer::terms()->taxExempt;
         if ($exempt && !$customer->get_is_vat_exempt()) {
             $customer->set_is_vat_exempt(true);
+            $session->set(self::EXEMPTED, true);
+        } elseif (!$exempt && $session->get(self::EXEMPTED) === true) {
+            // The terms changed while the buyer was shopping; an exemption from elsewhere is left alone.
+            $customer->set_is_vat_exempt(false);
+            $session->set(self::EXEMPTED, null);
         }
     }
 
@@ -115,17 +124,29 @@ final class Shop
         if ($company === null || $company->locations === []) {
             return;
         }
+        woocommerce_form_field(self::FIELD, [
+            'type' => 'select',
+            'label' => self::locationLabel($company),
+            'required' => true,
+            'options' => self::locations($company),
+        ]);
+    }
+
+    /** @return array<string, string> each location's name and address, by its key */
+    public static function locations(Company $company): array
+    {
         $options = [];
         foreach ($company->locations as $location) {
             $options[$location->key] = $location->name . ($location->address === [] ? '' : ' — ' . implode(', ', array_filter([$location->address['address_1'] ?? '', $location->address['city'] ?? ''])));
         }
-        woocommerce_form_field(self::FIELD, [
-            'type' => 'select',
-            /* translators: %s: company name */
-            'label' => sprintf(__('Ship to a location of %s', self::DOMAIN), $company->name),
-            'required' => true,
-            'options' => $options,
-        ]);
+
+        return $options;
+    }
+
+    public static function locationLabel(Company $company): string
+    {
+        /* translators: %s: company name */
+        return sprintf(__('Ship to a location of %s', self::DOMAIN), $company->name);
     }
 
     public static function validateLocation(mixed $data, mixed $errors): void
@@ -139,15 +160,22 @@ final class Shop
         }
     }
 
-    /** The order records its company and location; the location's address becomes the shipping address. */
     public static function markOrder(mixed $order): void
     {
+        if ($order instanceof WC_Order) {
+            self::mark($order, self::postedLocation());
+        }
+    }
+
+    /** The order records its company and location; the location's address becomes the shipping address. */
+    public static function mark(WC_Order $order, string $key): void
+    {
         [$companyId, $company] = Buyer::of(get_current_user_id());
-        if (!$order instanceof WC_Order || $company === null) {
+        if ($company === null) {
             return;
         }
         $order->update_meta_data(self::ORDER_COMPANY, (string) $companyId);
-        $location = $company->location(self::postedLocation());
+        $location = $company->location($key);
         if ($location !== null) {
             $order->update_meta_data(self::ORDER_LOCATION, $location->key);
             if ($location->address !== []) {
