@@ -194,6 +194,6 @@ final class Admin
 
     private static function row(string $for, string $label, string $field): void
     {
-        echo '<tr><th scope="row">' . ($for === '' ? esc_html($label) : '<label for="' . esc_attr($for) . '">' . esc_html($label) . '</label>') . '</th><td>' . $field . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput -- fields are escaped where built.
+        echo '<tr><th scope="row">' . ($for === '' ? esc_html($label) : '<label for="' . esc_attr($for) . '">' . esc_html($label) . '</label>') . '</th><td>' . $field . '</td></tr>'; // fields are escaped where built.
     }
 }

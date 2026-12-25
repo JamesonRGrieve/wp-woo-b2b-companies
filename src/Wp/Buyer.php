@@ -73,9 +73,4 @@ final class Buyer
 
         return $catalog->allows($product->get_id(), $parent, Same::categories($categories), Same::products($product->get_id(), $parent));
     }
-
-    public static function forget(): void
-    {
-        self::$cache = [];
-    }
 }

@@ -54,11 +54,6 @@ final readonly class Catalog
         return Records::encode(['name' => $this->name, 'productIds' => $this->productIds, 'categoryIds' => $this->categoryIds, 'externalId' => $this->externalId]);
     }
 
-    public function equals(self $other): bool
-    {
-        return $this->toJson() === $other->toJson();
-    }
-
     public static function fromJson(mixed $json): ?self
     {
         $data = Records::decode($json);

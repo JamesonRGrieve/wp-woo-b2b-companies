@@ -22,6 +22,7 @@ final class TermsGateway extends WC_Payment_Gateway
     public const DUE = '_wcb2b_due';
     private const DOMAIN = 'wp-woo-b2b-companies';
 
+    /** @api WooCommerce creates its gateways by class name. */
     public function __construct()
     {
         $this->id = self::ID;

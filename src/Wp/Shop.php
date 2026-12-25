@@ -161,7 +161,7 @@ final class Shop
 
     private static function postedLocation(): string
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the checkout nonce.
+        // WooCommerce verified the checkout nonce.
         return isset($_POST[self::FIELD]) && is_string($_POST[self::FIELD]) ? sanitize_key($_POST[self::FIELD]) : '';
     }
 }

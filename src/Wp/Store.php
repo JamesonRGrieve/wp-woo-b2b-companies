@@ -135,7 +135,11 @@ final class Store
         return $saved;
     }
 
-    /** Saves the record mirrored from `$externalId`, creating it the first time. */
+    /**
+     * Saves the record mirrored from `$externalId`, creating it the first time.
+     *
+     * @api
+     */
     public static function upsert(string $type, string $externalId, Company|Group|PriceList|Catalog $record): int
     {
         if ($record->externalId !== $externalId || (self::TYPES[$type] ?? null) !== $record::class) {
@@ -148,7 +152,7 @@ final class Store
     /** Puts a customer in a group (0: none); writes nothing when they're in it already. */
     public static function setGroup(int $userId, int $groupId): void
     {
-        if (self::userInt($userId, self::USER_GROUP) === $groupId) {
+        if ($userId < 1 || self::userInt($userId, self::USER_GROUP) === $groupId) {
             return;
         }
         if ($groupId > 0) {
@@ -174,7 +178,7 @@ final class Store
             }
         }
         foreach (array_diff($before === null ? [] : $before->buyers, $company->buyers) as $userId) {
-            if (self::userInt($userId, self::USER_COMPANY) === $id) {
+            if ($userId > 0 && self::userInt($userId, self::USER_COMPANY) === $id) {
                 delete_user_meta($userId, self::USER_COMPANY);
             }
         }
