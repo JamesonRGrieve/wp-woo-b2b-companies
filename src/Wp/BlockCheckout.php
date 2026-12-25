@@ -55,9 +55,9 @@ final class BlockCheckout
     public static function mark(mixed $order, mixed $request): void
     {
         $fields = $request instanceof WP_REST_Request ? $request->get_param('additional_fields') : null;
-        $location = is_array($fields) ? ($fields[self::FIELD] ?? null) : null;
+        $location = is_array($fields) && is_string($fields[self::FIELD] ?? null) ? $fields[self::FIELD] : '';
         if ($order instanceof WC_Order) {
-            Shop::mark($order, is_string($location) ? $location : '');
+            Shop::mark($order, $location);
         }
     }
 }

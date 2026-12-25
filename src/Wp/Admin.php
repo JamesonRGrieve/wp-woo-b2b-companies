@@ -66,7 +66,8 @@ final class Admin
             || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)) {
             return;
         }
-        $form = isset($_POST['wcb2b']) && is_array($_POST['wcb2b']) ? wp_unslash($_POST['wcb2b']) : [];
+        $posted = isset($_POST['wcb2b']) ? wp_unslash($_POST['wcb2b']) : [];
+        $form = is_array($posted) ? $posted : [];
         $text = static fn(string $key): string => is_string($form[$key] ?? null) ? sanitize_textarea_field($form[$key]) : '';
         $ids = static fn(string $key): array => is_array($form[$key] ?? null) ? array_values(array_filter(array_map(static fn(mixed $v): int => is_numeric($v) ? (int) $v : 0, $form[$key]))) : [];
         $current = Store::get($post->post_type, $id);
