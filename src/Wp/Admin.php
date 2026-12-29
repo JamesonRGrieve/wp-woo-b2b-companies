@@ -13,6 +13,7 @@ use WooB2bCompanies\Company;
 use WooB2bCompanies\Group;
 use WooB2bCompanies\Lines;
 use WooB2bCompanies\PriceList;
+use WooB2bCompanies\Read;
 use WooB2bCompanies\Terms;
 use WP_Post;
 use WP_User;
@@ -66,10 +67,9 @@ final class Admin
             || (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)) {
             return;
         }
-        $posted = isset($_POST['wcb2b']) ? wp_unslash($_POST['wcb2b']) : [];
-        $form = is_array($posted) ? $posted : [];
-        $text = static fn(string $key): string => is_string($form[$key] ?? null) ? sanitize_textarea_field($form[$key]) : '';
-        $ids = static fn(string $key): array => is_array($form[$key] ?? null) ? array_values(array_filter(array_map(static fn(mixed $v): int => is_numeric($v) ? (int) $v : 0, $form[$key]))) : [];
+        $form = Read::array(wp_unslash($_POST['wcb2b'] ?? []));
+        $text = static fn(string $key): string => sanitize_textarea_field(Read::string($form[$key] ?? null) ?? '');
+        $ids = static fn(string $key): array => array_values(array_filter(array_map(Read::int(...), Read::array($form[$key] ?? null)), static fn(int $id): bool => $id !== 0));
         $current = Store::get($post->post_type, $id);
         $external = $current?->externalId;
         $name = $post->post_title === '' ? __('Untitled', self::DOMAIN) : $post->post_title;
@@ -113,8 +113,8 @@ final class Admin
     public static function notice(): void
     {
         $key = self::NOTICE . get_current_user_id();
-        $message = get_transient($key);
-        if (is_string($message) && $message !== '') {
+        $message = Read::string(get_transient($key)) ?? '';
+        if ($message !== '') {
             delete_transient($key);
             echo '<div class="notice notice-error"><p>' . esc_html(sprintf(
                 /* translators: %s: what is wrong */

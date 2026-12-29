@@ -86,8 +86,8 @@ final readonly class Company
             return null;
         }
         $locations = [];
-        foreach (is_array($data['locations'] ?? null) ? $data['locations'] : [] as $raw) {
-            $location = is_array($raw) ? Location::fromJson(Records::encode($raw)) : null;
+        $read = static fn(mixed $raw): ?Location => is_array($raw) ? Location::fromJson(Records::encode($raw)) : null;
+        foreach (array_map($read, Read::array($data['locations'] ?? null)) as $location) {
             if ($location === null) {
                 return null;
             }

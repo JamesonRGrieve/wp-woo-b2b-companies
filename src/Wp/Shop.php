@@ -88,12 +88,12 @@ final class Shop
     /** A product outside the buyer's catalog has no page for them. */
     public static function hidePage(): void
     {
+        global $wp_query;
         if (!is_singular('product')) {
             return;
         }
-        $product = wc_get_product((int) get_queried_object_id());
+        $product = wc_get_product(get_queried_object_id());
         if ($product instanceof WC_Product && !Buyer::allows($product)) {
-            global $wp_query;
             if ($wp_query instanceof \WP_Query) {
                 $wp_query->set_404();
             }

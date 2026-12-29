@@ -11,6 +11,7 @@ use WooB2bCompanies\Catalog;
 use WooB2bCompanies\Company;
 use WooB2bCompanies\Group;
 use WooB2bCompanies\PriceList;
+use WooB2bCompanies\Read;
 use WP_Post;
 
 /**
@@ -164,9 +165,7 @@ final class Store
 
     public static function userInt(int $userId, string $key): int
     {
-        $value = get_user_meta($userId, $key, true);
-
-        return is_numeric($value) ? (int) $value : 0;
+        return Read::int(get_user_meta($userId, $key, true));
     }
 
     /** Buyers point at their company: the company's buyers list is kept, and users dropped from it let go. */

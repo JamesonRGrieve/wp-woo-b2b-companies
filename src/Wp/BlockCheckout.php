@@ -8,6 +8,7 @@ namespace WooB2bCompanies\Wp;
 
 use Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry;
 use WC_Order;
+use WooB2bCompanies\Read;
 use WP_REST_Request;
 
 /**
@@ -54,10 +55,9 @@ final class BlockCheckout
 
     public static function mark(mixed $order, mixed $request): void
     {
-        $fields = $request instanceof WP_REST_Request ? $request->get_param('additional_fields') : null;
-        $location = is_array($fields) && is_string($fields[self::FIELD] ?? null) ? $fields[self::FIELD] : '';
+        $fields = $request instanceof WP_REST_Request ? Read::array($request->get_param('additional_fields')) : [];
         if ($order instanceof WC_Order) {
-            Shop::mark($order, $location);
+            Shop::mark($order, Read::string($fields[self::FIELD] ?? null) ?? '');
         }
     }
 }

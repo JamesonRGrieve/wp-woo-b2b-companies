@@ -77,11 +77,11 @@ final readonly class PriceList
             return null;
         }
         $prices = [];
-        foreach (is_array($data['prices'] ?? null) ? $data['prices'] : [] as $pair) {
-            $id = is_array($pair) ? $pair[0] ?? null : null;
-            $price = is_array($pair) ? $pair[1] ?? null : null;
-            if (is_int($id) && (is_int($price) || is_float($price))) {
-                $prices[$id] = (float) $price;
+        foreach (Read::rows($data['prices'] ?? null) as $pair) {
+            $id = Read::whole($pair[0] ?? null);
+            $price = Read::float($pair[1] ?? null);
+            if ($id !== null && $price !== null) {
+                $prices[$id] = $price;
             }
         }
         try {

@@ -38,7 +38,7 @@ final class Lines
     {
         $lines = [];
         foreach ($prices as $id => $price) {
-            $lines[] = $id . ': ' . $price;
+            $lines[] = $id . ': ' . (string) $price;
         }
 
         return implode("\n", $lines);

@@ -50,6 +50,7 @@ final class TermsGateway extends WC_Payment_Gateway
         });
     }
 
+    #[\Override]
     public function init_form_fields(): void
     {
         $this->form_fields = [
@@ -58,11 +59,13 @@ final class TermsGateway extends WC_Payment_Gateway
         ];
     }
 
+    #[\Override]
     public function is_available(): bool
     {
         return parent::is_available() && Buyer::terms()->netDays !== null;
     }
 
+    #[\Override]
     public function get_description(): string
     {
         $days = Buyer::terms()->netDays;
@@ -73,7 +76,12 @@ final class TermsGateway extends WC_Payment_Gateway
             : sprintf(__('Net %d: due %d days after the order.', self::DOMAIN), $days, $days));
     }
 
-    /** @return array{result: string, redirect?: string} */
+    /**
+     * @param int $order_id
+     *
+     * @return array{result: string, redirect?: string}
+     */
+    #[\Override]
     public function process_payment($order_id): array
     {
         $order = wc_get_order($order_id);

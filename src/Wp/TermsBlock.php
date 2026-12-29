@@ -36,17 +36,20 @@ final class TermsBlock extends AbstractPaymentMethodType
     private ?TermsGateway $gateway = null;
 
     /** @api */
+    #[\Override]
     public function initialize(): void
     {
         $this->gateway = new TermsGateway();
     }
 
+    #[\Override]
     public function is_active(): bool
     {
         return $this->gateway?->is_available() ?? false;
     }
 
     /** @return list<string> */
+    #[\Override]
     public function get_payment_method_script_handles(): array
     {
         $handle = 'wcb2b-terms';
@@ -57,6 +60,7 @@ final class TermsBlock extends AbstractPaymentMethodType
     }
 
     /** @return array{title: string, description: string, supports: list<string>} */
+    #[\Override]
     public function get_payment_method_data(): array
     {
         return [

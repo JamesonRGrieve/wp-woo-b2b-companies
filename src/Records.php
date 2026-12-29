@@ -23,12 +23,8 @@ final class Records
         if (!is_array($data)) {
             return null;
         }
-        $typed = [];
-        foreach ($data as $key => $value) {
-            $typed[(string) $key] = $value;
-        }
 
-        return $typed;
+        return array_combine(array_map(static fn(int|string $key): string => (string) $key, array_keys($data)), $data);
     }
 
     public static function encode(mixed $value): string
@@ -50,25 +46,19 @@ final class Records
     /** @param array<string, mixed> $data */
     public static function optionalString(array $data, string $key): ?string
     {
-        $value = $data[$key] ?? null;
-
-        return is_string($value) ? $value : null;
+        return Read::string($data[$key] ?? null);
     }
 
     /** @param array<string, mixed> $data */
     public static function optionalInt(array $data, string $key): ?int
     {
-        $value = $data[$key] ?? null;
-
-        return is_int($value) ? $value : null;
+        return Read::whole($data[$key] ?? null);
     }
 
     /** @param array<string, mixed> $data */
     public static function optionalFloat(array $data, string $key): ?float
     {
-        $value = $data[$key] ?? null;
-
-        return is_int($value) || is_float($value) ? (float) $value : null;
+        return Read::float($data[$key] ?? null);
     }
 
     /**
@@ -77,9 +67,7 @@ final class Records
      */
     public static function ints(array $data, string $key): array
     {
-        $value = $data[$key] ?? [];
-
-        return is_array($value) ? array_values(array_filter($value, is_int(...))) : [];
+        return array_values(Read::ints($data[$key] ?? null));
     }
 
     /**

@@ -50,15 +50,15 @@ final readonly class Location
     public static function fromJson(mixed $json): ?self
     {
         $data = Records::decode($json);
-        $raw = $data === null ? null : $data['address'] ?? [];
+        if ($data === null) {
+            return null;
+        }
         $address = [];
-        foreach (is_array($raw) ? $raw : [] as $field => $value) {
-            if (is_string($value)) {
-                $address[(string) $field] = $value;
-            }
+        foreach (Read::strings($data['address'] ?? null) as $field => $value) {
+            $address[(string) $field] = $value;
         }
         try {
-            return $data === null ? null : new self(Records::string($data, 'key'), Records::string($data, 'name'), $address);
+            return new self(Records::string($data, 'key'), Records::string($data, 'name'), $address);
         } catch (InvalidArgumentException) {
             return null;
         }
